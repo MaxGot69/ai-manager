@@ -1,24 +1,26 @@
-from sqlalchemy import create_engine
+# app/database.py
+from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
-import os
+from app.config import DATABASE_URL
 
-# URL подключения к БД (берется из переменных окружения)
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql://user:password@localhost:5433/mydb")
+# Асинхронный движок
+engine = create_async_engine(DATABASE_URL, echo=True)
 
-# Создаем движок
-engine = create_engine(DATABASE_URL)
-
-# Создаем фабрику сессий
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+# Асинхронная фабрика сессий
+AsyncSessionLocal = sessionmaker(
+    engine,
+    class_=AsyncSession,
+    expire_on_commit=False
+)
 
 # Базовый класс для моделей
 Base = declarative_base()
 
-# Функция-зависимость для FastAPI (чтобы получать сессию в каждом запросе)
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
+# Зависимость для FastAPI
+async def get_db():
+    async with AsyncSessionLocal() as session:
+        try:
+            yield session
+        finally:
+            await session.close()
