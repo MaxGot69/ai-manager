@@ -8,12 +8,28 @@ services:
     ports:
       - "8000:8000"
     environment:
-      DATABASE_URL: postgresql://user:password@db:5432/mydb
+      DATABASE_URL: postgresql+asyncpg://user:password@db:5432/mydb
       REDIS_URL: redis://redis:6379
     depends_on:
       - db
       - redis
     volumes: []
+    networks:
+      - mynetwork
+
+  bot:
+    build: .
+    container_name: ai_manager_bot
+    restart: always
+    command: python main.py
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://user:password@db:5432/mydb
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      - db
+      - redis
     networks:
       - mynetwork
 
