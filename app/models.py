@@ -21,6 +21,8 @@ class User(Base):
     __tablename__ = "users"
     id = Column(Integer, primary_key=True)
     telegram_id = Column(String(100), unique=True, index=True)
+    username = Column(String(255), nullable=True)   # ← добавили
+    full_name = Column(String(255), nullable=True)  # ← добавили
     name = Column(String(255))
     phone = Column(String(20))
     city = Column(String(100))

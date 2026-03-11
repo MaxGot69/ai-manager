@@ -17,10 +17,14 @@ router = Router()
 async def cmd_start(message: Message, state: FSMContext):
     await state.clear()
     async with AsyncSessionLocal() as session:
-        user = await session.get(User, message.from_user.id)
+        from sqlalchemy import select
+        result = await session.execute(
+            select(User).where(User.telegram_id == str(message.from_user.id))
+        )
+        user = result.scalar_one_or_none()
         if not user:
             user = User(
-                telegram_id=message.from_user.id,
+                telegram_id=str(message.from_user.id),
                 username=message.from_user.username,
                 full_name=message.from_user.full_name
             )
