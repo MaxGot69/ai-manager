@@ -1,10 +1,8 @@
 # app/yandex_gpt.py
 import httpx
 import json
-import os
-from dotenv import load_dotenv
 
-load_dotenv()
+from app.config import settings
 
 class YandexGPTLite:
     def __init__(self, folder: str, token: str):
@@ -67,8 +65,8 @@ class YandexGPTLite:
 
 # Функция-обёртка (async!)
 async def ask_yandex_gpt(prompt: str, system_prompt: str = "") -> str:
-    folder = os.getenv("YC_FOLDER_ID")
-    token = os.getenv("YANDEX_TOKEN")
+    folder = settings.YANDEX_FOLDER_ID
+    token = settings.YANDEX_TOKEN
 
     if not folder or not token:
         return "Ошибка: не задан YC_FOLDER_ID или YANDEX_TOKEN в .env"
